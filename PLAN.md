@@ -25,7 +25,7 @@ Gaithersburg, Germantown and Rockville first. The data is set up so that adding 
 
 - **Site:** plain JavaScript and Leaflet 1.9.x, no framework and no build step to start. Leaflet 2.0 is still in beta (beta 6 as of Dec 2026) and changes a lot, so stay on 1.9 until 2.0 is released and settled.
 - **Hosting:** GitHub Pages. It's free, serves over HTTPS (browsers only allow "near me" location on secure pages), and its limits are 1 GB per site and a soft 100 GB of traffic a month. Pages on a free account needs the repo to be public, which it already is.
-- **Helper scripts:** Python, run on my computer. They pull data, export the Sheet and prepare photos.
+- **Helper scripts:** Python, run on my computer. They pull data, export the Sheet and prepare photos. [uv](https://docs.astral.sh/uv/) manages Python and the packages: they're listed in `pyproject.toml` and pinned in `uv.lock`, and every script runs with `uv run`, never bare `python` or `pip`.
 - **No server, no logins, no database.** Only I write reviews, so a static site is enough.
 
 ## How data moves
@@ -51,18 +51,35 @@ data/*.json + photos/ ──> GitHub Pages site
 
 The pull script should be polite to the public Overpass server: run it now and then (not from the website, never on every page load), save the result in the repo, and send a User-Agent that names mapita.
 
-**Government park data is only for spotting gaps, never copied into the app.** What I found in November:
-
-- **Montgomery Parks** lists playgrounds in its "Asset Points" layer (around 265 playgrounds county-wide as of January 2026). Related Montgomery Planning datasets allow reuse with credit, but I couldn't confirm the license on the playground layer itself.
-- **Rockville** park data allows redistribution with credit to the city. It lists parks, though, not which ones have playgrounds.
-- **Gaithersburg** treats its GIS data as city property under a limited license, and most of its datasets say "No License Provided." Using it would mean asking the city first. Not needed if OSM covers it.
-- Rockville and Gaithersburg run their own parks, separate from Montgomery Parks, so no single government list covers the whole area.
+**Government park data is only for spotting gaps, never copied into the app.** Montgomery Parks lists around 265 playgrounds county-wide (January 2026), but Rockville and Gaithersburg run their own parks, so no single government list covers the whole area. None of these sources clearly allows copying into a public map. The next section says where each one's terms are and what to look for.
 
 If OSM is missing a playground, I can add it to OSM myself from my own visit. Copying it in from a city dataset isn't allowed.
 
 **My own data is mine:** reviews, scores, photos and the coordinates from my phone.
 
 **Map tiles:** the prototype uses CARTO's Positron tiles. Check the tile provider's terms before the site goes public.
+
+## Checking park data licenses
+
+Government park lists are useful for spotting playgrounds that OSM is missing. Before using one for anything more than a look, check what its terms allow. Checked Dec 29, 2026; anything marked unconfirmed still needs a look in a browser.
+
+**What to look for on each page**
+
+1. **A named license**, like CC0, public domain or CC BY. A line like "provided as is" is only a disclaimer. It says nothing about reuse.
+2. **Whether it can be shown in someone else's map or app.** Look for words like redistribute, display, share or derivative works.
+3. **What credit it asks for**, including any disclaimer text that has to appear on the site.
+4. **Whether it can go into OSM.** Only public domain or CC0-style data can be added to OSM freely. CC BY 4.0 needs a signed waiver, and anything that bans commercial use or changes is out ([OSM's ODbL compatibility page](https://wiki.openstreetmap.org/wiki/Import/ODbL_Compatibility)). Custom city terms usually mean asking.
+5. **Whether the permission can be taken back.** A "revocable" license can be withdrawn.
+
+**Where each source's terms are**
+
+- **Montgomery Parks (M-NCPPC):** playgrounds are a category in the [Asset Points service](https://services1.arcgis.com/HbzrdBZjOwNHp70P/ArcGIS/rest/services/Assets_Pt/FeatureServer). Its metadata gives a credit line ("Montgomery Parks Data Analytics Section...") and says the data is "AS IS," but names no license. The service page lists a contact at that section, which is who to ask.
+- **Montgomery Planning (also M-NCPPC):** the [Parks dataset](https://data-mcplanning.hub.arcgis.com/datasets/e9a1b98043c441d6a941c775264edd72) on the Planning hub. Search results in November quoted a license allowing reuse with credit. Unconfirmed: the license text didn't load when I opened the page, so check its License section in a browser.
+- **Montgomery County government (dataMontgomery):** [terms of use](https://data.montgomerycountymd.gov/terms-of-use), no named license. Sites that use the data have to show the county's disclaimer text, can't suggest the county endorses them, and have to stop if the county asks. Parks are run by Montgomery Parks, not the county government, so this may not be where playground data lives.
+- **Rockville:** the city's [Maps and Open Data page](https://www.rockvillemd.gov/services/maps-and-open-data/) says its data is for public use and sharing, "as is." The [Rockville parks dataset](https://data-rockvillemd.opendata.arcgis.com/datasets/99a0754eb6ee4cbeb5a0f0bee54f154a_3) has its own license text, of which I could only read the start. November notes said it allows sharing with credit. Unconfirmed: read the full text on the dataset page. It lists parks, not which ones have playgrounds.
+- **Gaithersburg:** the [City GIS Data Terms of Use](https://maps.gaithersburgmd.gov/pdf/GaithersburgGISDataAgreement.pdf) say the city owns the data and gives a limited, revocable license, keeping all rights it doesn't spell out. Nothing grants display on a public map. Treat it as ask first.
+
+**So far:** none of these is clearly fine to copy into a public map or into OSM. Looking at them to find gaps in OSM, then adding a playground to OSM from my own visit, is fine. If one source would really help, email the agency and ask, describing mapita as a free, non-commercial map.
 
 ## Scoring
 
@@ -81,7 +98,7 @@ No generic star rating. These say more.
 A pair is one playground and one café within one of two distances:
 
 - **Walkable:** about 800 m, roughly a 10 minute walk.
-- **Quick drive:** somewhere in the 3 to 5 km range. Pick the exact cutoff after trying it on real places.
+- **Quick drive:** up to 5 km for now. Revisit once there are real places to try it on.
 
 Both start as straight-line distances, worked out with the haversine formula. (The prototype measured in web map units, which stretches distances by about 29% at our latitude, so its 500 m search was really about 390 m.) Real walking or driving times can come later if straight lines feel wrong.
 
@@ -172,7 +189,8 @@ Once the JavaScript version does what the prototype does, move `app.R` and `setu
 - [x] Write this plan
 - [ ] Get set up on my computer, and check for the old icons there
 - [ ] Make the Sheet (both tabs) and the visit form
-- [ ] **Next up:** `scripts/pull_osm.py`, which pulls every playground and café in the starting area from OSM (details below)
+- [x] `scripts/pull_osm.py`, which pulls every playground and café in the starting area from OSM (details below)
+- [ ] **Next up:** run it once to see how well OSM covers the area
 - [ ] `scripts/export_sheet.py`
 - [ ] `scripts/prep_photos.py`
 - [ ] Log visits to get past ten places
@@ -202,20 +220,19 @@ Once the JavaScript version does what the prototype does, move `app.R` and `setu
 - Recheck tile terms and OSM attribution
 - Add the rest of Montgomery County, then other counties
 
-## Next up: the OSM pull script
+## The OSM pull script
 
-`scripts/pull_osm.py` should:
+`scripts/pull_osm.py` is written but hasn't been run yet. Run it with `uv run scripts/pull_osm.py montgomery`. It:
 
-- Query the Overpass API for `leisure=playground` and `amenity=cafe` inside a box covering Gaithersburg, Germantown and Rockville. Include points and areas, using the center of an area as its location.
-- Keep a short list of fields: `osm_id`, `type`, `name`, `lat`, `lng`, and a few useful tags if present (opening hours, outdoor seating, wheelchair access, website).
-- Write `data/osm/montgomery.json`, with the OSM credit and the date pulled in the file.
-- Use only Python's standard library plus `requests`.
-- Take the region as an argument, so the same script works for the next area.
+- Queries the Overpass API for `leisure=playground` and `amenity=cafe` inside a box covering Gaithersburg, Germantown and Rockville. It includes points and areas, using the center of an area as its location.
+- Keeps a short list of fields: `osm_id`, `type`, `name`, `lat`, `lng`, and a few useful tags if present (opening hours, outdoor seating, wheelchair access, website).
+- Writes `data/osm/montgomery.json`, with the OSM credit and the date pulled in the file.
+- Uses only Python's standard library plus `requests`, set up by uv.
+- Takes the region as an argument, so the same script works for the next area.
 
 A first run will also show how well OSM covers the area, which is worth knowing before anything else.
 
 ## Open questions
 
-- Exact quick-drive cutoff: 3, 4 or 5 km?
 - Export the Sheet by downloading a CSV, or have the script read it through Google's API? Starting with a downloaded CSV is simplest.
 - Ask Gaithersburg about its data, or rely on OSM alone?
