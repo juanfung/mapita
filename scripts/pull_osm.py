@@ -1,11 +1,12 @@
 """Pull playgrounds and cafés for one region from OpenStreetMap.
 
-Usage:
-    python scripts/pull_osm.py montgomery
+Usage (from the repo folder):
+    uv run scripts/pull_osm.py montgomery
 
 This sends one query to the public Overpass API, keeps a few fields for
 each place, and writes data/osm/<region>.json. Run it now and then by
-hand, not from the website. Needs the requests package.
+hand, not from the website. uv installs the requests package it needs
+(see pyproject.toml).
 
 OSM data is under the Open Database License (ODbL). The output file
 carries the credit and the date it was pulled, so keep it with the data.
@@ -80,7 +81,7 @@ def to_place(element):
 
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in REGIONS:
-        print("Usage: python scripts/pull_osm.py <region>")
+        print("Usage: uv run scripts/pull_osm.py <region>")
         print("Regions:", ", ".join(REGIONS))
         sys.exit(1)
     region = sys.argv[1]

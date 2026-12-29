@@ -1,0 +1,12 @@
+# Python setup for mapita's helper scripts. uv reads this file.
+# Run a script with:  uv run scripts/pull_osm.py montgomery
+# uv makes the environment and installs the packages below the first time.
+
+[project]
+name = "mapita"
+version = "0.1.0"
+description = "Helper scripts for mapita, a map of playgrounds and coffee shops"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.32",
+]
